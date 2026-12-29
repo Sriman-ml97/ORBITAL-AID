@@ -1,0 +1,26 @@
+:root {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #e5e0d3;
+  background: #050505;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --cyan: #f2bf28;
+  --cyan-strong: #ffd24a;
+  --panel: rgba(9, 9, 9, 0.96);
+  --line: rgba(190, 160, 73, 0.16);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 70% 10%, rgba(100, 78, 22, 0.08), transparent 24rem),
+    #050505;
+}
+
+button, input { font: inherit; }
+button { cursor: pointer; }
