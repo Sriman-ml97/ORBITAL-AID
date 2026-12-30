@@ -45,33 +45,80 @@
   top: 12px;
   right: 14px;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: calc(100% - 340px);
 }
 .cesium-controls button {
-  min-width: 32px;
+  min-width: 30px;
   height: 26px;
   margin-left: -1px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 0 8px;
+  padding: 0 7px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(5, 7, 10, 0.85);
   backdrop-filter: blur(8px);
   color: #a1a1aa;
   font-family: Consolas, monospace;
-  font-size: 9px;
+  font-size: 8.5px;
+  white-space: nowrap;
 }
 .cesium-controls button.selected { color: #facc15; background: rgba(124, 91, 15, 0.45); border-color: rgba(250, 204, 21, 0.45); }
-.cesium-controls button:hover { color: #fef08a; }
+.cesium-controls button:hover:not(:disabled) { color: #fef08a; }
+.cesium-controls button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.playback-bar {
+  position: absolute;
+  z-index: 6;
+  left: 14px;
+  bottom: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-radius: 3px;
+  background: rgba(5, 7, 10, 0.86);
+  backdrop-filter: blur(8px);
+}
+.playback-bar button {
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+  background: rgba(15, 18, 24, 0.9);
+  color: #d4d4d8;
+  font-family: Consolas, monospace;
+  font-size: 8.5px;
+}
+.playback-bar button.selected {
+  border-color: rgba(250, 204, 21, 0.5);
+  background: rgba(124, 91, 15, 0.4);
+  color: #facc15;
+}
+.playback-bar button:hover { color: #fef08a; border-color: rgba(245, 158, 11, 0.45); }
+.playback-clock {
+  margin-left: 4px;
+  padding-left: 6px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fbbf24;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+}
 
 .satellite-popover {
   position: absolute;
   z-index: 5;
   top: 48px;
   left: 14px;
-  min-width: 225px;
-  max-width: 290px;
+  min-width: 235px;
+  max-width: 300px;
   display: grid;
   gap: 5px;
   padding: 10px 12px;
@@ -120,7 +167,6 @@
   color: #a1a1aa;
 }
 .popover-grid b { color: #e4e4e7; font-weight: 600; }
-.popover-grid b.status-tracked { color: #34d399; }
 .popover-coords { color: #71717a; font-family: Consolas, monospace; font-size: 8px; }
 .popover-close {
   position: absolute;
@@ -133,37 +179,46 @@
   line-height: 1;
 }
 .popover-close:hover { color: #ffffff; }
-.popover-action {
+.popover-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
   margin-top: 4px;
+}
+.popover-action {
   height: 24px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   border: 1px solid rgba(245, 158, 11, 0.4);
   border-radius: 2px;
   background: rgba(145, 108, 18, 0.18);
   color: #fde68a;
   font-family: Consolas, monospace;
-  font-size: 8.5px;
-  letter-spacing: 0.7px;
+  font-size: 8px;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
 }
 .popover-action:hover { background: rgba(145, 108, 18, 0.34); }
 
-.intercept-hud {
+.intercept-hud, .maneuver-hud {
   position: absolute;
   z-index: 5;
   top: 48px;
-  right: 14px;
-  min-width: 230px;
+  right: 368px;
+  min-width: 240px;
   padding: 10px 12px;
-  border: 1px solid rgba(239, 68, 68, 0.55);
+  border: 1px solid rgba(239, 68, 68, 0.6);
   border-radius: 4px;
   background: rgba(5, 5, 5, 0.92);
   backdrop-filter: blur(10px);
   font-family: Consolas, monospace;
 }
-.intercept-hud-head {
+.maneuver-hud {
+  border-color: rgba(250, 204, 21, 0.55);
+}
+.intercept-hud-head, .maneuver-hud-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -175,15 +230,26 @@
   font-weight: 700;
   letter-spacing: 0.8px;
 }
-.intercept-hud-head span { display: inline-flex; align-items: center; gap: 6px; }
-.intercept-hud-head i { width: 6px; height: 6px; border-radius: 50%; background: #ef4444; animation: status-pulse 1s infinite; }
-.intercept-hud-head button { border: 0; background: rgba(255, 255, 255, 0.08); color: #e4e4e7; border-radius: 2px; padding: 1px 6px; }
+.maneuver-hud-head {
+  color: #facc15;
+  border-bottom-color: rgba(250, 204, 21, 0.25);
+}
+.intercept-hud-head span, .maneuver-hud-head span { display: inline-flex; align-items: center; gap: 6px; }
+.intercept-hud-head i { width: 6px; height: 6px; border-radius: 50%; background: #ef4444; animation: status-pulse 0.9s infinite; }
+.intercept-hud-head button, .maneuver-hud-head button { border: 0; background: rgba(255, 255, 255, 0.08); color: #e4e4e7; border-radius: 2px; padding: 1px 6px; }
 .intercept-hud-body { display: grid; gap: 4px; font-size: 8.5px; }
 .intercept-hud-body > div { display: flex; justify-content: space-between; gap: 10px; }
 .intercept-hud-body span { color: #71717a; }
 .intercept-hud-body strong { color: #f4f4f5; }
 .intercept-hud-body strong.threat-name { color: #fb923c; }
 .intercept-hud-body strong.miss-dist { color: #fde047; }
+.intercept-disclaimer {
+  margin: 6px 0 0;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #a1a1aa;
+  font-size: 7.5px;
+}
 
 .globe-status {
   position: absolute;

@@ -97,6 +97,7 @@ function App() {
 
   const [conjunctionReport, setConjunctionReport] = useState(null)
   const [selectedConjunction, setSelectedConjunction] = useState(null)
+  const [activeManeuver, setActiveManeuver] = useState(null)
   const [conjunctionLoading, setConjunctionLoading] = useState(false)
   const [conjunctionError, setConjunctionError] = useState('')
   const [thresholdKm, setThresholdKm] = useState(25)
@@ -629,7 +630,12 @@ function App() {
                   focusNoradId={focusNoradId}
                   selectedConjunction={selectedConjunction}
                   onClearConjunction={() => setSelectedConjunction(null)}
-                  onSelectForManeuver={() => setActiveNav('Maneuvers')}
+                  onSelectForManeuver={(noradId) => {
+                    setFocusNoradId(noradId)
+                    setActiveNav('Maneuvers')
+                  }}
+                  activeManeuver={activeManeuver}
+                  onClearManeuver={() => setActiveManeuver(null)}
                 />
               </div>
 
@@ -965,6 +971,12 @@ function App() {
               apiBaseUrl={apiBaseUrl}
               catalogSource={catalogSource}
               tracks={tracks}
+              initialNoradId={focusNoradId}
+              onShowOnGlobe={(simulation) => {
+                setSelectedConjunction(null)
+                setActiveManeuver(simulation)
+                setActiveNav('Mission Control')
+              }}
               onOpenRegistry={() => setActiveNav('Fleet Registry')}
             />
           )}

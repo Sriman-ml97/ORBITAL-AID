@@ -69,6 +69,16 @@ class Conjunction(BaseModel):
     minimum_separation_km: float
     severity: str
     is_confirmed_collision_risk: bool = False
+    relative_velocity_km_s: float | None = None
+    closest_latitude_deg: float | None = None
+    closest_longitude_deg: float | None = None
+    closest_altitude_km: float | None = None
+    satellite_a_latitude_deg: float | None = None
+    satellite_a_longitude_deg: float | None = None
+    satellite_a_altitude_km: float | None = None
+    satellite_b_latitude_deg: float | None = None
+    satellite_b_longitude_deg: float | None = None
+    satellite_b_altitude_km: float | None = None
 
 
 class ConjunctionReport(BaseModel):

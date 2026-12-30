@@ -8,7 +8,7 @@ function formatTimestamp(value) {
   })
 }
 
-function ManeuverLab({ apiBaseUrl, catalogSource, tracks, onOpenRegistry }) {
+function ManeuverLab({ apiBaseUrl, catalogSource, tracks, initialNoradId, onShowOnGlobe, onOpenRegistry }) {
   const [noradId, setNoradId] = useState('')
   const [comparisonNoradId, setComparisonNoradId] = useState('')
   const [radial, setRadial] = useState(0)
@@ -18,6 +18,13 @@ function ManeuverLab({ apiBaseUrl, catalogSource, tracks, onOpenRegistry }) {
   const [simulation, setSimulation] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (initialNoradId && tracks.some((track) => track.satellite.norad_id === initialNoradId)) {
+      setNoradId(String(initialNoradId))
+      setSimulation(null)
+    }
+  }, [initialNoradId, tracks])
 
   useEffect(() => {
     if (tracks.length === 0) {
@@ -153,7 +160,14 @@ function ManeuverLab({ apiBaseUrl, catalogSource, tracks, onOpenRegistry }) {
           <p>EDUCATIONAL WHAT-IF · {catalogSource.toUpperCase()} CATALOG</p>
           <h2>Impulsive Maneuver Simulation</h2>
         </div>
-        <span className="maneuver-model">SGP4 INITIAL STATE + J2</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {simulation && onShowOnGlobe && (
+            <button type="button" className="maneuver-submit" onClick={() => onShowOnGlobe(simulation)}>
+              <Orbit size={13} /> ANIMATE ON 3D GLOBE
+            </button>
+          )}
+          <span className="maneuver-model">SGP4 INITIAL STATE + J2</span>
+        </div>
       </div>
       <form className="maneuver-form" onSubmit={runSimulation}>
         <label className="maneuver-satellite">

@@ -1,7 +1,7 @@
 import json
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
-from math import ceil
+from math import ceil, sqrt
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -36,6 +36,7 @@ from .models import (
 )
 from .orbital import (
     datetime_to_timestamp_string,
+    eci_to_geodetic,
     parse_timestamp,
     propagate_tle,
     propagate_trajectory,
@@ -316,6 +317,8 @@ async def conjunctions(
         for second, second_positions in propagated[first_index + 1:]:
             closest_distance = float("inf")
             closest_time = analysis_time
+            closest_first_pos = None
+            closest_second_pos = None
             for sample_time, first_position, second_position in zip(
                 sample_times,
                 first_positions,
@@ -325,7 +328,23 @@ async def conjunctions(
                 if distance < closest_distance:
                     closest_distance = distance
                     closest_time = sample_time
+                    closest_first_pos = first_position
+                    closest_second_pos = second_position
             if closest_distance <= effective_threshold:
+                rel_vel = None
+                mid_lat = None
+                mid_lon = None
+                mid_alt = None
+                if closest_first_pos is not None and closest_second_pos is not None:
+                    dvx = closest_first_pos["eci_vx_km_s"] - closest_second_pos["eci_vx_km_s"]
+                    dvy = closest_first_pos["eci_vy_km_s"] - closest_second_pos["eci_vy_km_s"]
+                    dvz = closest_first_pos["eci_vz_km_s"] - closest_second_pos["eci_vz_km_s"]
+                    rel_vel = round(sqrt(dvx * dvx + dvy * dvy + dvz * dvz), 3)
+                    mid_x = 0.5 * (closest_first_pos["eci_x_km"] + closest_second_pos["eci_x_km"])
+                    mid_y = 0.5 * (closest_first_pos["eci_y_km"] + closest_second_pos["eci_y_km"])
+                    mid_z = 0.5 * (closest_first_pos["eci_z_km"] + closest_second_pos["eci_z_km"])
+                    mid_lat, mid_lon, mid_alt = eci_to_geodetic(mid_x, mid_y, mid_z, closest_time)
+
                 close_approaches.append(
                     Conjunction(
                         satellite_a_id=first.norad_id,
@@ -335,6 +354,16 @@ async def conjunctions(
                         timestamp=datetime_to_timestamp_string(closest_time),
                         minimum_separation_km=round(closest_distance, 3),
                         severity="critical" if closest_distance < effective_threshold * 0.2 else "warning",
+                        relative_velocity_km_s=rel_vel,
+                        closest_latitude_deg=round(mid_lat, 4) if mid_lat is not None else None,
+                        closest_longitude_deg=round(mid_lon, 4) if mid_lon is not None else None,
+                        closest_altitude_km=round(mid_alt, 3) if mid_alt is not None else None,
+                        satellite_a_latitude_deg=round(closest_first_pos["latitude_deg"], 4) if closest_first_pos else None,
+                        satellite_a_longitude_deg=round(closest_first_pos["longitude_deg"], 4) if closest_first_pos else None,
+                        satellite_a_altitude_km=round(closest_first_pos["altitude_km"], 3) if closest_first_pos else None,
+                        satellite_b_latitude_deg=round(closest_second_pos["latitude_deg"], 4) if closest_second_pos else None,
+                        satellite_b_longitude_deg=round(closest_second_pos["longitude_deg"], 4) if closest_second_pos else None,
+                        satellite_b_altitude_km=round(closest_second_pos["altitude_km"], 3) if closest_second_pos else None,
                     )
                 )
 

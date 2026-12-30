@@ -79,7 +79,12 @@ def test_conjunction_endpoint_finds_minimum_over_requested_window(monkeypatch, t
     assert report["screened_object_count"] == 2
     assert report["catalog_truncated"] is False
     assert len(report["close_approaches"]) == 1
-    assert report["close_approaches"][0]["minimum_separation_km"] == 0
+    approach = report["close_approaches"][0]
+    assert approach["minimum_separation_km"] == 0
+    assert approach["relative_velocity_km_s"] == 0
+    assert approach["closest_latitude_deg"] is not None
+    assert approach["closest_longitude_deg"] is not None
+    assert approach["closest_altitude_km"] is not None
     assert len(client.get("/api/history/conjunctions?limit=1").json()["reports"]) == 1
 
 

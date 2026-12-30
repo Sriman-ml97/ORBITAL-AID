@@ -96,9 +96,9 @@ main.main-mission { height: 100vh; overflow: hidden; }
 .globe-backdrop { position: absolute; inset: 0; z-index: 1; }
 
 .telemetry-hud {
-  position: absolute; z-index: 10; left: 14px; bottom: 42px;
+  position: absolute; z-index: 10; left: 14px; bottom: 76px;
   width: min(490px, calc(100% - 390px));
-  max-height: 165px;
+  max-height: 155px;
   display: flex; flex-direction: column;
   border: 1px solid rgba(255,255,255,.12); border-radius: 5px;
   background: rgba(5,7,10,.78); backdrop-filter: blur(10px);
