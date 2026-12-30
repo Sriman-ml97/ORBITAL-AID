@@ -17,6 +17,7 @@ import {
   Settings,
   ShieldAlert,
   SlidersHorizontal,
+  Telescope,
   Terminal,
   Trash2,
   Upload,
@@ -24,6 +25,7 @@ import {
 } from 'lucide-react'
 import CesiumGlobe from './CesiumGlobe.jsx'
 import ManeuverLab from './ManeuverLab.jsx'
+import UniverseExplorer from './UniverseExplorer.jsx'
 import './App.css'
 
 const navGroups = [
@@ -31,6 +33,7 @@ const navGroups = [
     label: 'OVERVIEW',
     items: [
       { name: 'Mission Control', icon: LayoutDashboard },
+      { name: 'Universe Explorer', icon: Telescope },
       { name: 'Conjunctions', icon: Crosshair },
       { name: 'Alerts', icon: Bell },
     ],
@@ -472,7 +475,7 @@ function App() {
         </div>
       </aside>
 
-      <main className={activeNav === 'Mission Control' ? 'main-mission' : ''}>
+      <main className={activeNav === 'Mission Control' || activeNav === 'Universe Explorer' ? 'main-mission' : ''}>
         <header className="topbar">
           <div className="topbar-status">
             <div className="status-line">
@@ -560,7 +563,8 @@ function App() {
           </div>
         </header>
 
-        <div className={activeNav === 'Mission Control' ? 'dashboard mission-dashboard' : 'dashboard'}>
+        <div className={activeNav === 'Mission Control' || activeNav === 'Universe Explorer' ? 'dashboard mission-dashboard' : 'dashboard'}>
+          {activeNav !== 'Universe Explorer' && (
           <section className="metrics">
             <article className="metric-card">
               <div>
@@ -613,6 +617,14 @@ function App() {
               <Gauge className="metric-icon green" size={18} />
             </article>
           </section>
+          )}
+
+          {activeNav === 'Universe Explorer' && (
+            <UniverseExplorer
+              apiBaseUrl={apiBaseUrl}
+              onReturnToMissionControl={() => setActiveNav('Mission Control')}
+            />
+          )}
 
           {activeNav === 'Mission Control' && (
             <section className="mission-stage">

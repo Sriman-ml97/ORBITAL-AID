@@ -22,6 +22,14 @@ from .database import (
     replace_imported_satellites,
 )
 from .maneuver import simulate_maneuver
+from .universe import (
+    fetch_nasa_apod,
+    fetch_small_body,
+    fetch_solar_system_ephemeris,
+    get_deep_space_catalog,
+    list_notable_small_bodies,
+    search_nasa_images,
+)
 from .models import (
     Conjunction,
     ConjunctionReport,
@@ -427,3 +435,48 @@ def history_conjunctions(limit: int = Query(default=20, ge=1, le=100)):
         item["report"] = report
         reports.append(item)
     return {"reports": reports}
+
+
+# ---------------------------------------------------------------------------
+# Universe Explorer APIs (separate domain from SGP4 Earth satellite tracking)
+# ---------------------------------------------------------------------------
+
+@app.get("/api/universe/ephemeris")
+async def universe_ephemeris(timestamp: str | None = None):
+    return await fetch_solar_system_ephemeris(timestamp)
+
+
+@app.get("/api/universe/small-bodies")
+def universe_small_bodies():
+    return list_notable_small_bodies()
+
+
+@app.get("/api/universe/small-body")
+async def universe_small_body(q: str = Query(..., min_length=1, max_length=64)):
+    try:
+        return await fetch_small_body(q)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"JPL SBDB lookup failed: {exc}") from exc
+
+
+@app.get("/api/universe/deep-space")
+def universe_deep_space():
+    return get_deep_space_catalog()
+
+
+@app.get("/api/universe/apod")
+async def universe_apod():
+    try:
+        return await fetch_nasa_apod()
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"NASA APOD unavailable: {exc}") from exc
+
+
+@app.get("/api/universe/images")
+async def universe_images(q: str = Query(..., min_length=1, max_length=64), limit: int = Query(default=6, ge=1, le=12)):
+    try:
+        return await search_nasa_images(q, limit=limit)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"NASA Image Library unavailable: {exc}") from exc
